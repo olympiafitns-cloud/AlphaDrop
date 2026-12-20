@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  SESSION_SECONDS, PHASES, COUNTDOWN_TIMES, WAKE_TIMES, SPEECH, CHIME_TIMES, BODY_TIMES, DEEPER_TEXT, OUT_BREATH,
+  SESSION_SECONDS, PHASES, COUNTDOWN_TIMES, WAKE_TIMES, SPEECH, CHIME_TIMES, BODY_TIMES, DEEPER_TEXT, OUT_BREATH, INTENTION,
   GLIDE_END_S, FADE_OUT_S, VOICE_GAP_S, phaseAt, beatAt, streakDays, formatLog, planVoice,
 } from '../app/session.js';
 
@@ -145,4 +145,14 @@ test('eyes closed cue, body release, deeper cues and mind awake line are in plac
   assert.equal(phaseAt(mind.t).id, 'focus');
   const order = ['Mind awake', 'calm, peaceful place', 'one rep'].map((w) => SPEECH.findIndex((s) => s.text.includes(w)));
   assert.ok(order[0] < order[1] && order[1] < order[2]);
+});
+
+test('intention is set in Settle, repeated at depth, and carried into the wake up', () => {
+  assert.equal(INTENTION, 'I am feeling calm and focused.');
+  const lines = SPEECH.filter((s) => s.text.includes(INTENTION));
+  assert.deepEqual(lines.map((s) => phaseAt(s.t).id), ['settle', 'focus']);
+  // Repeat comes after the calm place and before the breath focus.
+  const at = (w) => SPEECH.findIndex((s) => s.text.includes(w));
+  assert.ok(at('calm, peaceful place') < at('say your intention again') && at('say your intention again') < at('one rep'));
+  assert.match(SPEECH.at(-1).text, /calm and focused/);
 });

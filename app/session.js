@@ -53,9 +53,13 @@ export const DEEPER_AFTER = [8, 5, 2];
 export const DEEPER_TEXT = 'Deeper and deeper.';
 const deeperTime = (n) => COUNTDOWN_TIMES[10 - n] + 2.5;
 
+// Coach K's intention: set at the start, repeated at depth, and carried out at the wake up.
+export const INTENTION = 'I am feeling calm and focused.';
+
 // Spoken guide (Silva style countdown, body release, Gateway "mind awake, body asleep", wake up).
 export const SPEECH = [
   { t: 0, text: 'Sit tall. Close your eyes now, and keep them closed until the end. Let your shoulders drop.' },
+  { t: 12, text: 'Set your intention. Silently say to yourself: ' + INTENTION },
   { t: 30, text: 'Breathe in.' },
   { t: 34, text: 'And out.' },
   { t: 40, text: 'In.' },
@@ -71,10 +75,11 @@ export const SPEECH = [
   { t: 206, text: 'You are calm and deep. Touch your thumb and first two fingers together. This is your cue.' },
   { t: 214, text: 'Mind awake. Body asleep.' },
   { t: 219, text: 'Picture a calm, peaceful place that is all your own. See it. Feel it. Rest there.' },
+  { t: 230, text: 'From this calm place, say your intention again: ' + INTENTION },
   { t: 240, text: 'Now rest your attention on the breath at your nose. When your mind wanders, gently come back. Each return is one rep.' },
   { t: WAKE_TIMES[0], text: 'Coming back now. One.' },
   { t: WAKE_TIMES[1], text: 'Two.' },
-  { t: WAKE_TIMES[2], text: 'Three. Eyes open. Wide awake, feeling better than before.' },
+  { t: WAKE_TIMES[2], text: 'Three. Eyes open. Wide awake, calm and focused, feeling better than before.' },
 ];
 
 // Recorded voice guide (natural voice clips made with scripts/render_voice.mjs).
