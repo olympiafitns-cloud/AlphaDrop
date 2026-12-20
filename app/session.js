@@ -79,7 +79,7 @@ export const SPEECH = [
   { t: 240, text: 'Now rest your attention on the breath at your nose. When your mind wanders, gently come back. Each return is one rep.' },
   { t: WAKE_TIMES[0], text: 'Coming back now. One.' },
   { t: WAKE_TIMES[1], text: 'Two.' },
-  { t: WAKE_TIMES[2], text: 'Three. Eyes open. Wide awake, calm and focused, feeling better than before.' },
+  { t: WAKE_TIMES[2], text: 'Three. Gently open your eyes, feeling calm, focused and grounded, better than before.' },
 ];
 
 // Recorded voice guide (natural voice clips made with scripts/render_voice.mjs).

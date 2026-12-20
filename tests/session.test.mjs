@@ -154,5 +154,5 @@ test('intention is set in Settle, repeated at depth, and carried into the wake u
   // Repeat comes after the calm place and before the breath focus.
   const at = (w) => SPEECH.findIndex((s) => s.text.includes(w));
   assert.ok(at('calm, peaceful place') < at('say your intention again') && at('say your intention again') < at('one rep'));
-  assert.match(SPEECH.at(-1).text, /calm and focused/);
+  assert.equal(SPEECH.at(-1).text, 'Three. Gently open your eyes, feeling calm, focused and grounded, better than before.');
 });

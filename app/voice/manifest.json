@@ -1,7 +1,7 @@
 {
   "voice": "Ava (Premium)",
   "rate": 140,
-  "made": "2026-12-20T17:13:47.349Z",
+  "made": "2026-12-20T17:16:11.457Z",
   "lines": [
     {
       "t": 0,
@@ -175,7 +175,7 @@
     },
     {
       "t": 586,
-      "text": "Three. Eyes open. Wide awake, calm and focused, feeling better than before.",
+      "text": "Three. Gently open your eyes, feeling calm, focused and grounded, better than before.",
       "file": "34.m4a"
     }
   ]
