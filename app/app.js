@@ -120,7 +120,10 @@ async function loadManifest() {
 function loadClips() {
   if (!manifest || clipsLoading) return clipsLoading;
   clipsLoading = Promise.all(manifest.lines.map(async (l) => {
-    const data = await (await fetch(`voice/${l.file}`)).arrayBuffer();
+    // Tag each clip with the recording date so a phone never plays an old cached clip
+    // under a new script (Dec 20 bug: old wake up clips played at 3:50 and 4:00).
+    const url = `voice/${l.file}?v=${encodeURIComponent(manifest.made)}`;
+    const data = await (await fetch(url, { cache: 'no-cache' })).arrayBuffer();
     return new Promise((res, rej) => ctx.decodeAudioData(data, (b) => res(normalizeClip(b)), rej));
   })).then((b) => { clips = b; return b; }).catch(() => { clips = null; return null; });
   return clipsLoading;
