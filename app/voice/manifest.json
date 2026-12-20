@@ -1,0 +1,112 @@
+{
+  "voice": "Ava (Premium)",
+  "rate": 140,
+  "made": "2026-12-20T03:11:17.534Z",
+  "lines": [
+    {
+      "t": 0,
+      "text": "Sit tall. Close your eyes. Let your shoulders drop.",
+      "file": "00.m4a"
+    },
+    {
+      "t": 30,
+      "text": "Breathe in.",
+      "file": "01.m4a"
+    },
+    {
+      "t": 34,
+      "text": "And out.",
+      "file": "02.m4a"
+    },
+    {
+      "t": 40,
+      "text": "In.",
+      "file": "03.m4a"
+    },
+    {
+      "t": 44,
+      "text": "Out. Keep following the wave.",
+      "file": "04.m4a"
+    },
+    {
+      "t": 150,
+      "text": "Now count down with me. With each number, you go deeper.",
+      "file": "05.m4a"
+    },
+    {
+      "t": 158,
+      "text": "10.",
+      "file": "06.m4a"
+    },
+    {
+      "t": 163,
+      "text": "9.",
+      "file": "07.m4a"
+    },
+    {
+      "t": 168,
+      "text": "8.",
+      "file": "08.m4a"
+    },
+    {
+      "t": 173,
+      "text": "7.",
+      "file": "09.m4a"
+    },
+    {
+      "t": 178,
+      "text": "6.",
+      "file": "10.m4a"
+    },
+    {
+      "t": 183,
+      "text": "5.",
+      "file": "11.m4a"
+    },
+    {
+      "t": 188,
+      "text": "4.",
+      "file": "12.m4a"
+    },
+    {
+      "t": 193,
+      "text": "3.",
+      "file": "13.m4a"
+    },
+    {
+      "t": 198,
+      "text": "2.",
+      "file": "14.m4a"
+    },
+    {
+      "t": 203,
+      "text": "1.",
+      "file": "15.m4a"
+    },
+    {
+      "t": 206,
+      "text": "You are calm and deep. Touch your thumb and first two fingers together. This is your cue.",
+      "file": "16.m4a"
+    },
+    {
+      "t": 214,
+      "text": "Rest your attention on the breath at your nose. When your mind wanders, gently come back. Each return is one rep.",
+      "file": "17.m4a"
+    },
+    {
+      "t": 572,
+      "text": "Coming back now. One.",
+      "file": "18.m4a"
+    },
+    {
+      "t": 579,
+      "text": "Two.",
+      "file": "19.m4a"
+    },
+    {
+      "t": 586,
+      "text": "Three. Eyes open. Wide awake, feeling better than before.",
+      "file": "20.m4a"
+    }
+  ]
+}

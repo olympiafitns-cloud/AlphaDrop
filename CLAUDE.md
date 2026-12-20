@@ -1,0 +1,60 @@
+# AlphaDrop: Project Context for Claude Code
+
+## Who I am
+Coach K (Kyriakos Kalamaras), owner of Olympia Fitness LLC. I coach everyday people and athletes on fat loss, muscle, and full life optimization (sleep, stress, recovery, habits).
+
+## What we are building
+AlphaDrop: a headphone only brain training app that helps people drop into a calm, focused alpha brainwave state (about 8 to 12 Hz) faster, and focus at will "like a monk."
+
+Core idea: stack what works.
+* Binaural beats (carrier around 400 Hz, beat glides from 14 Hz down to 10 Hz)
+* Guided breathing (in 4 seconds, out 6 seconds)
+* A countdown cue from 10 to 1 (Jose Silva style trigger)
+* Single point focus on the breath
+* Tracking: focus rating, drop in speed, reaction time test before and after
+
+Honest limit: headphones cannot read brainwaves. The app guides people toward alpha but cannot prove they got there. A home EEG headband could be added later for true neurofeedback.
+
+## How to talk to me
+* Calm, confident, supportive coach tone
+* Clear, simple 5th grade reading level
+* Short paragraphs or bullet points
+* NEVER use dashes in written output. Use "to" for ranges.
+* Use visuals or diagrams when explaining how something works
+* Triple check all work
+
+## Files in this project
+* docs/research_thread.md : the full research conversation (frequencies, brainwaves, Jose Silva, neurofeedback, 40 Years of Zen, meditation, app plan, GStack)
+* app/ : the one screen AlphaDrop app (index.html, app.js, session.js). Built here, not in Lovable
+* tests/session.test.mjs : timing, countdown and streak tests. Run: node --test tests/
+* tests/audio_check.html : renders the full session and measures each ear. Serve the folder (python3 -m http.server 8765) and open /tests/audio_check.html
+* docs/one_screen_build_prompt.md : old Lovable version of the one screen spec (not used; app/ replaced it)
+* docs/memos/one-screen-for-coach-k.md : approved office hours decision memo (plan and kill line)
+* docs/master_build_prompt.md : the full master prompt for Lovable (later, only after the 14 day test passes)
+* docs/office_hours_brief.md : short brief to paste into GStack /office-hours
+* docs/sources.md : all sources from the research
+
+## Workflow (GStack)
+Think, Plan, Build, Review, Test. One phase at a time.
+1. /office-hours with docs/office_hours_brief.md
+2. /plan-ceo-review, then /plan-eng-review, then /plan-design-review
+3. First version: built here in app/. Lovable is for the bigger app later (login, clients, program), using docs/master_build_prompt.md
+4. Pull the code here, then run /review and /qa after each build round
+5. /ship when stable
+
+## Build phases
+1. MVP: audio engine plus one full Daily Session (done, built here in app/)
+2. Claude checks the audio math (done, tests/audio_check.html passes)
+3. Test with 10 to 20 Olympia clients for 4 weeks
+4. Native iPhone and Android app (audio must keep playing with screen locked)
+5. Optional EEG headband mode for real neurofeedback
+
+## Current status
+Office hours done (Dec 19, 2026). Decision: Coach K is user #1.
+Built and tested (Dec 19, 2026): one screen app in app/. Audio check passed: left ear 400 Hz, right ear glides 414 to 410 Hz, beat ends at exactly 10 Hz.
+Session has a spoken guide (Silva style countdown 10 to 1, three fingers cue, wake up 1 to 3) and a breath wave sound, so it works with eyes closed.
+Dec 19 tuning after Coach K's first session: ocean waves 8x louder and brighter on the in breath, optional soft waves during Focus, voice picker with Preview (novelty voices hidden), music dips to 40% while the voice speaks. Decision (Dec 19): keep the computer voice for now; Coach K declined recording a personal voice guide. Don't pitch it again unless asked.
+Natural voice: the guide plays pre recorded clips from app/voice/ (made on this Mac with `node scripts/render_voice.mjs "Voice Name" 140`). Rerun the script after any change to SPEECH lines, or the app falls back to the live computer voice. Recorded with "Ava (Premium)" at 140 wpm (downloaded Dec 19). Clips are evened out to the same loudness when the app loads them.
+License note: macOS system voices are for personal, non commercial use. Before giving AlphaDrop to clients or the public, switch to a commercially licensed voice (or a human recording).
+Next step: put it online (https) so it opens on the phone, then try it on the iPhone with headphones.
+Test: 12 of 14 daily sessions from Dec 22, 2026 to Jan 4, 2027. If missed, stop and figure out why before building more.

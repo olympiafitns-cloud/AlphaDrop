@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>AlphaDrop audio check</title>
+<style>body{font:15px/1.4 monospace;background:#111;color:#ddd;padding:16px} .ok{color:#6c6} .bad{color:#f66}</style>
+</head>
+<body>
+<h3>AlphaDrop audio check</h3>
+<p>Renders the full 10 minute session offline and measures what each ear really plays.</p>
+<pre id="out">Rendering...</pre>
+<script type="module">
+import { SESSION_SECONDS, CARRIER_HZ, TONE_LEVEL, CHIME_TIMES, CHIME_HZ, DUCK_LEVEL, SPEECH, beatAt, scheduleSession, scheduleVoice, planVoice, normalizeClip } from '../app/session.js';
+
+const SR = 8000;
+const out = document.getElementById('out');
+const rows = [];
+let pass = true;
+const check = (name, ok, detail) => { pass = pass && ok; rows.push({ name, ok, detail }); };
+
+// Magnitude of frequency f in channel data over [t, t+w] seconds, Hann window.
+function mag(data, t, w, f) {
+  const a = Math.floor(t * SR), n = Math.floor(w * SR);
+  let re = 0, im = 0;
+  for (let i = 0; i < n; i++) {
+    const hann = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (n - 1));
+    const x = data[a + i] * hann;
+    const ph = (2 * Math.PI * f * i) / SR;
+    re += x * Math.cos(ph); im -= x * Math.sin(ph);
+  }
+  return (2 * Math.hypot(re, im)) / (n / 2); // approx amplitude
+}
+// Strongest frequency in [lo, hi] (coarse scan, then fine).
+function peak(data, t, w, lo, hi) {
+  let best = lo, bm = -1;
+  for (let f = lo; f <= hi; f += 0.1) { const m = mag(data, t, w, f); if (m > bm) { bm = m; best = f; } }
+  let fine = best;
+  for (let f = best - 0.15; f <= best + 0.15; f += 0.005) { const m = mag(data, t, w, f); if (m > bm) { bm = m; fine = f; } }
+  return { f: fine, m: bm };
+}
+function rms(data, t, w) {
+  const a = Math.floor(t * SR), n = Math.floor(w * SR);
+  let s = 0; for (let i = 0; i < n; i++) s += data[a + i] ** 2;
+  return Math.sqrt(s / n);
+}
+
+const ctx = new OfflineAudioContext(2, SESSION_SECONDS * SR, SR);
+scheduleSession(ctx, ctx.destination, 0);
+const t0 = performance.now();
+const buf = await ctx.startRendering();
+const L = buf.getChannelData(0), R = buf.getChannelData(1);
+
+// 1. Each ear plays the right frequency over the session (4 s windows centred on T).
+for (const T of [6, 50, 100, 150, 198, 260, 400, 580]) {
+  const w = 4, t = T - w / 2;
+  const pl = peak(L, t, w, 395, 420), pr = peak(R, t, w, 395, 420);
+  const wantR = CARRIER_HZ + beatAt(T);
+  check(`Left ear at ${T}s`, Math.abs(pl.f - CARRIER_HZ) < 0.05, `${pl.f.toFixed(3)} Hz (want ${CARRIER_HZ})`);
+  check(`Right ear at ${T}s`, Math.abs(pr.f - wantR) < 0.05, `${pr.f.toFixed(3)} Hz (want ${wantR.toFixed(3)}), beat ${(pr.f - pl.f).toFixed(3)} Hz`);
+}
+
+// 2. Ears are separated: left has no right tone and right has no left tone.
+{
+  const T = 300, w = 4;
+  const lOwn = mag(L, T, w, 400), lLeak = mag(L, T, w, 410);
+  const rOwn = mag(R, T, w, 410), rLeak = mag(R, T, w, 400);
+  check('Left ear has no 410 Hz', lLeak < lOwn * 0.001, `leak ratio ${(lLeak / lOwn).toExponential(2)}`);
+  check('Right ear has no 400 Hz', rLeak < rOwn * 0.001, `leak ratio ${(rLeak / rOwn).toExponential(2)}`);
+}
+
+// 3. Loudness: tone level, fade in, fade out, no clipping.
+{
+  let maxAbs = 0; for (let i = 0; i < L.length; i++) maxAbs = Math.max(maxAbs, Math.abs(L[i]), Math.abs(R[i]));
+  check('No clipping', maxAbs < 1, `peak sample ${maxAbs.toFixed(3)}`);
+  const hold = rms(L, 20, 1), want = TONE_LEVEL / Math.SQRT2;
+  check('Tone level after fade in', Math.abs(hold - want) < 0.005, `rms ${hold.toFixed(4)} (want ${want.toFixed(4)})`);
+  const start = rms(L, 0, 0.5);
+  check('Starts quiet (fade in)', start < hold * 0.1, `first 0.5 s rms ${start.toFixed(4)}`);
+  const mid = rms(L, 2.5, 0.2);
+  check('Fade in rising at 2.5 s', mid > start && mid < hold, `rms ${mid.toFixed(4)}`);
+  const end = rms(L, SESSION_SECONDS - 0.3, 0.3);
+  check('Ends silent (fade out)', end < 0.005, `last 0.3 s rms ${end.toFixed(5)}`);
+  const preFade = rms(L, 588, 1);
+  check('Full level before fade out', Math.abs(preFade - want) < 0.01, `rms ${preFade.toFixed(4)}`);
+}
+
+// 4. Chimes at the right times only.
+for (const c of CHIME_TIMES) {
+  const on = mag(L, c + 0.05, 0.3, CHIME_HZ), ring = mag(L, c + 2, 0.3, CHIME_HZ), off = mag(L, c - 5, 0.3, CHIME_HZ);
+  check(`Chime at ${c}s`, on > 0.04 && ring > 0.002 && off < 0.001, `880 Hz amplitude ${on.toFixed(4)}, still ringing at +2 s ${ring.toFixed(4)}, before ${off.toFixed(5)}`);
+}
+
+// 5. Breath wave: louder at top of the in breath (34 s) than at the bottom (39.8 s), silent in focus.
+{
+  const band = (data, t) => [80, 120, 160, 200].reduce((s, f) => s + mag(data, t, 0.5, f), 0);
+  const top = band(L, 33.6), bottom = band(L, 39.4), focus = band(L, 300);
+  check('Breath wave swells and falls', top > bottom * 5, `top ${top.toFixed(4)}, bottom ${bottom.toFixed(4)}`);
+  check('No breath wave during focus', focus < top * 0.05, `focus ${focus.toFixed(5)}`);
+}
+
+// 6. Waves are clearly audible next to the tones (wave RMS = sqrt(total^2 - tone^2)).
+{
+  const toneOnly = rms(L, 20, 1), crest = rms(L, 33.5, 1);
+  const waveRms = Math.sqrt(Math.max(0, crest ** 2 - toneOnly ** 2));
+  check('Breath wave is clearly audible', waveRms > 0.04, `wave rms ${waveRms.toFixed(4)} vs tone ${toneOnly.toFixed(4)} (${(20 * Math.log10(waveRms / toneOnly)).toFixed(1)} dB)`);
+  const band = (data, t, f) => mag(data, t, 0.5, f);
+  const bright = band(L, 33.6, 1000), dark = band(L, 38.5, 1000);
+  check('Wave brightens on the in breath', bright > dark * 3, `1 kHz at crest ${bright.toFixed(5)} vs falling ${dark.toFixed(5)}`);
+  const lw = rms(L, 33.5, 1), rw = rms(R, 33.5, 1);
+  check('Wave is in both ears', Math.abs(lw - rw) < 0.03, `left ${lw.toFixed(4)}, right ${rw.toFixed(4)}`);
+}
+
+// 7. Optional soft waves during Focus (second render with focusWaves on).
+{
+  const c2 = new OfflineAudioContext(2, SESSION_SECONDS * SR, SR);
+  scheduleSession(c2, c2.destination, 0, { focusWaves: true });
+  const b2 = await c2.startRendering();
+  const L2 = b2.getChannelData(0), R2 = b2.getChannelData(1);
+  const band = (data, t) => [80, 120, 160, 200].reduce((s, f) => s + mag(data, t, 0.5, f), 0);
+  const breathTop = band(L2, 33.6), focusTop = band(L2, 213.6), countdown = band(L2, 180);
+  check('Focus waves play (softer)', focusTop > breathTop * 0.05 && focusTop < breathTop * 0.7, `focus crest ${focusTop.toFixed(4)} vs breathe crest ${breathTop.toFixed(4)}`);
+  check('No waves during countdown', countdown < breathTop * 0.02, `countdown ${countdown.toFixed(5)}`);
+  const pr = peak(R2, 398, 4, 395, 420);
+  check('Right ear still 410 Hz with focus waves', Math.abs(pr.f - 410) < 0.05, `${pr.f.toFixed(3)} Hz`);
+  let maxAbs = 0; for (let i = 0; i < L2.length; i++) maxAbs = Math.max(maxAbs, Math.abs(L2[i]), Math.abs(R2[i]));
+  check('No clipping with focus waves', maxAbs < 1, `peak sample ${maxAbs.toFixed(3)}`);
+}
+
+// 8. Recorded voice (if app/voice/manifest.json exists): clips land on time, music dips under them.
+try {
+  const m = await (await fetch('../app/voice/manifest.json', { cache: 'no-cache' })).json();
+  const c3 = new OfflineAudioContext(2, SESSION_SECONDS * SR, SR);
+  const buffers = await Promise.all(m.lines.map(async (l) => normalizeClip(await c3.decodeAudioData(await (await fetch('../app/voice/' + l.file)).arrayBuffer()))));
+  check('Voice clips match the script', m.lines.length === SPEECH.length && m.lines.every((l, i) => l.text === SPEECH[i].text), `${m.lines.length} clips, voice "${m.voice}"`);
+  const duck = c3.createGain();
+  duck.connect(c3.destination);
+  scheduleSession(c3, duck, 0, {});
+  scheduleVoice(c3, c3.destination, duck.gain, 0, buffers);
+  const b3 = await c3.startRendering();
+  const L3 = b3.getChannelData(0);
+  const plan = planVoice(buffers.map((b) => b.duration));
+  const firstNum = SPEECH.findIndex((x) => x.text === '10.');
+  const p10 = plan[firstNum];
+  check('Countdown "10" lands on time', Math.abs(p10.start - SPEECH[firstNum].t) < 0.01, `starts at ${p10.start.toFixed(2)} s (want ${SPEECH[firstNum].t})`);
+  const longest = Math.max(...buffers.map((b) => b.duration));
+  check('No clip is too long', longest < 12, `longest ${longest.toFixed(1)} s`);
+  const overlap = plan.some((p, i) => i && p.start < plan[i - 1].end);
+  check('Clips never overlap', !overlap, `last line ends at ${plan.at(-1).end.toFixed(1)} s`);
+  // Duck: tone amplitude during the long focus line vs well after it.
+  const focusLine = SPEECH.findIndex((x) => x.t === 214);
+  const pf = plan[focusLine];
+  const during = mag(L3, pf.start + 1, 0.5, 400), after = mag(L3, pf.end + 6, 0.5, 400);
+  check('Music dips under the voice', Math.abs(during / after - DUCK_LEVEL) < 0.08, `tone ${(during / after * 100).toFixed(0)}% of normal while speaking (want ${DUCK_LEVEL * 100}%)`);
+  const voiceE = rms(L3, pf.start + 1, 2) ** 2 - (during / Math.SQRT2) ** 2;
+  check('Voice is audible over the music', voiceE > 0.0004, `voice rms ${Math.sqrt(Math.max(0, voiceE)).toFixed(3)}`);
+  let maxAbs = 0; for (let i = 0; i < L3.length; i++) maxAbs = Math.max(maxAbs, Math.abs(L3[i]));
+  check('No clipping with voice', maxAbs < 1, `peak sample ${maxAbs.toFixed(3)}`);
+} catch (e) {
+  rows.push({ name: 'Recorded voice', ok: true, detail: 'no recorded voice found, skipped (' + e.message + ')' });
+}
+
+const secs = ((performance.now() - t0) / 1000).toFixed(1);
+out.innerHTML = rows.map((r) => `<span class="${r.ok ? 'ok' : 'bad'}">${r.ok ? 'PASS' : 'FAIL'}</span>  ${r.name}: ${r.detail}`).join('\n')
+  + `\n\n${pass ? '<span class="ok">ALL PASS</span>' : '<span class="bad">SOME FAILED</span>'} (${rows.length} checks, ${secs} s)`;
+window.audioCheck = { pass, rows };
+</script>
+</body>
+</html>

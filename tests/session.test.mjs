@@ -1,0 +1,127 @@
+// Run: node --test tests/
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  SESSION_SECONDS, PHASES, COUNTDOWN_TIMES, WAKE_TIMES, SPEECH, CHIME_TIMES,
+  GLIDE_END_S, FADE_OUT_S, VOICE_GAP_S, phaseAt, beatAt, streakDays, formatLog, planVoice,
+} from '../app/session.js';
+
+test('phases cover 0 to 600 s with no gaps', () => {
+  assert.equal(PHASES[0].start, 0);
+  assert.equal(PHASES.at(-1).end, SESSION_SECONDS);
+  for (let i = 1; i < PHASES.length; i++) assert.equal(PHASES[i].start, PHASES[i - 1].end);
+  assert.deepEqual(PHASES.map((p) => p.end - p.start), [30, 120, 60, 360, 30]);
+});
+
+test('phaseAt returns the right phase at every boundary', () => {
+  const cases = [[0, 'settle'], [29.99, 'settle'], [30, 'breathe'], [149.99, 'breathe'], [150, 'countdown'],
+    [209.99, 'countdown'], [210, 'focus'], [569.99, 'focus'], [570, 'wake'], [599.99, 'wake']];
+  for (const [t, id] of cases) assert.equal(phaseAt(t).id, id, `t=${t}`);
+  assert.equal(phaseAt(600).done, true);
+  assert.equal(phaseAt(599).done, false);
+});
+
+test('breath is in for 4 s and out for 6 s, 12 full cycles', () => {
+  let cycles = 0;
+  let prev = null;
+  for (let t = 30; t < 150; t += 0.1) {
+    const b = phaseAt(t).breath;
+    if (b.dir === 'in' && prev !== 'in') cycles++;
+    prev = b.dir;
+  }
+  assert.equal(cycles, 12);
+  assert.equal(phaseAt(33.9).breath.dir, 'in');
+  assert.equal(phaseAt(34.1).breath.dir, 'out');
+  assert.equal(phaseAt(39.9).breath.dir, 'out');
+  assert.equal(phaseAt(40.1).breath.dir, 'in');
+});
+
+test('countdown goes 10 to 1 inside the countdown phase', () => {
+  assert.equal(COUNTDOWN_TIMES.length, 10);
+  assert.ok(COUNTDOWN_TIMES[0] > 150 && COUNTDOWN_TIMES.at(-1) < 210);
+  assert.equal(phaseAt(155).number, null);
+  const seen = [];
+  for (let t = 150; t < 210; t += 0.5) {
+    const n = phaseAt(t).number;
+    if (n !== null && n !== seen.at(-1)) seen.push(n);
+  }
+  assert.deepEqual(seen, [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
+});
+
+test('wake up counts 1, 2, 3', () => {
+  const seen = [];
+  for (let t = 570; t < 600; t += 0.5) {
+    const n = phaseAt(t).number;
+    if (n !== null && n !== seen.at(-1)) seen.push(n);
+  }
+  assert.deepEqual(seen, [1, 2, 3]);
+  assert.ok(WAKE_TIMES.every((t) => t >= 570 && t < 600));
+});
+
+test('beat glides 14 to 10 Hz over the first 200 s then holds', () => {
+  assert.equal(GLIDE_END_S, 200);
+  assert.equal(beatAt(0), 14);
+  assert.equal(beatAt(100), 12);
+  assert.equal(beatAt(200), 10);
+  assert.equal(beatAt(500), 10);
+});
+
+test('speech lines are in time order and inside the session', () => {
+  for (let i = 1; i < SPEECH.length; i++) assert.ok(SPEECH[i].t > SPEECH[i - 1].t, `line ${i}`);
+  assert.ok(SPEECH.at(-1).t < SESSION_SECONDS - 5);
+  // Spoken countdown matches the on screen numbers.
+  const nums = SPEECH.filter((s) => /^\d+\.$/.test(s.text));
+  assert.deepEqual(nums.map((s) => s.t), COUNTDOWN_TIMES);
+  assert.deepEqual(nums.map((s) => s.text), ['10.', '9.', '8.', '7.', '6.', '5.', '4.', '3.', '2.', '1.']);
+});
+
+test('chimes fall in the focus phase, fade out starts in wake up', () => {
+  assert.ok(CHIME_TIMES.every((t) => phaseAt(t).id === 'focus'));
+  assert.equal(phaseAt(SESSION_SECONDS - FADE_OUT_S).id, 'wake');
+});
+
+test('streak counts days in a row with a complete session', () => {
+  const now = new Date(2026, 11, 25, 20, 0);
+  const at = (d, h = 7, complete = true) => ({ date: new Date(2026, 11, d, h).toISOString(), complete });
+  assert.equal(streakDays([], now), 0);
+  assert.equal(streakDays([at(23), at(24), at(25)], now), 3);
+  // Today not done yet: streak from yesterday still counts.
+  assert.equal(streakDays([at(23), at(24)], now), 2);
+  // Gap breaks it.
+  assert.equal(streakDays([at(21), at(23), at(24)], now), 2);
+  // Ended early does not count.
+  assert.equal(streakDays([at(24), at(25, 7, false)], now), 1);
+  // Two sessions on one day count once.
+  assert.equal(streakDays([at(25, 7), at(25, 19)], now), 1);
+  // Month boundary.
+  const jan1 = new Date(2027, 0, 1, 9);
+  assert.equal(streakDays([at(30), at(31), { date: new Date(2027, 0, 1, 7).toISOString(), complete: true }], jan1), 3);
+});
+
+test('export text has one line per session', () => {
+  const t = formatLog([
+    { date: new Date(2026, 11, 22, 7).toISOString(), complete: true, seconds: 600, focus: 7, speed: 'Medium', note: 'calm' },
+    { date: new Date(2026, 11, 23, 7).toISOString(), complete: false, seconds: 240, focus: 4, speed: 'Slow', note: '' },
+  ]);
+  const lines = t.split('\n');
+  assert.equal(lines.length, 2);
+  assert.match(lines[0], /complete \| focus 7\/10 \| drop in Medium \| calm/);
+  assert.match(lines[1], /ended early at 4 min/);
+});
+
+test('recorded voice clips never overlap and never start early', () => {
+  // Long clips force the planner to push later lines back.
+  const durations = SPEECH.map((x) => (x.text.length > 40 ? 9 : 1.2));
+  const plan = planVoice(durations);
+  plan.forEach((p, i) => {
+    assert.ok(p.start >= SPEECH[i].t, `line ${i} starts early`);
+    if (i) assert.ok(p.start >= plan[i - 1].end + VOICE_GAP_S - 1e-9, `line ${i} overlaps`);
+  });
+  // Countdown numbers stay on their beat when clips are short.
+  const real = planVoice(SPEECH.map((x) => (/^\d+\.$/.test(x.text) ? 0.8 : 4)));
+  const nums = SPEECH.map((x, i) => (/^\d+\.$/.test(x.text) ? real[i].start : null)).filter((x) => x !== null);
+  assert.deepEqual(nums, COUNTDOWN_TIMES);
+  assert.ok(real.at(-1).end < SESSION_SECONDS, 'last line ends inside the session');
+  // A missing clip is skipped.
+  assert.equal(planVoice(SPEECH.map((_, i) => (i === 3 ? null : 1)))[3], null);
+});

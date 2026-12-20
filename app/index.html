@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1426">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>AlphaDrop</title>
+<style>
+  :root {
+    --bg: #0b1426; --card: #13203a; --line: #22324f; --text: #e8eef7; --muted: #93a3bd;
+    --accent: #5ec4b6; --accent-ink: #062320; --warn: #f2c46d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 18px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 480px; margin: 0 auto; min-height: 100%; padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+  section { display: none; flex: 1; flex-direction: column; gap: 18px; }
+  section.on { display: flex; }
+  h1 { font-size: 30px; margin: 8px 0 0; letter-spacing: 0.5px; }
+  h2 { font-size: 24px; margin: 0; }
+  p { margin: 0; }
+  .muted { color: var(--muted); font-size: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  button { font: inherit; border: 0; border-radius: 14px; padding: 16px 18px; background: var(--card); color: var(--text); border: 1px solid var(--line); cursor: pointer; }
+  button.big { background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 22px; padding: 22px; border: 0; }
+  button:disabled { opacity: 0.4; }
+  button.sel { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .grid5 button { padding: 14px 0; }
+  .stats { display: flex; gap: 10px; }
+  .stat { flex: 1; text-align: center; }
+  .stat b { display: block; font-size: 30px; color: var(--accent); }
+  .log { display: flex; flex-direction: column; gap: 8px; }
+  .entry { font-size: 15px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+  .entry b { color: var(--text); font-weight: 600; }
+  label.toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; }
+  select { font: inherit; font-size: 16px; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); min-width: 0; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  input[type=text] { width: 100%; font: inherit; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+  .warn { color: var(--warn); font-size: 15px; min-height: 1.2em; }
+  /* Session */
+  #session { justify-content: space-between; text-align: center; }
+  .stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+  .phase-title { color: var(--accent); font-size: 16px; letter-spacing: 2px; text-transform: uppercase; }
+  .orb { width: 220px; height: 220px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 50% 40%, rgba(94,196,182,0.55), rgba(94,196,182,0.08) 70%);
+    transform: scale(0.6); transition: transform 0.2s linear; font-size: 72px; font-weight: 200; }
+  .phase-text { font-size: 20px; max-width: 340px; min-height: 3em; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+  .foot { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 15px; gap: 12px; }
+  .foot button { padding: 10px 14px; font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+  <!-- 1. Safety (first launch only) -->
+  <section id="safety">
+    <h1>AlphaDrop</h1>
+    <div class="card">
+      <p><b>Before you start</b></p>
+      <p style="margin-top:10px">Do not use while driving or using machinery.</p>
+      <p style="margin-top:10px">If you have epilepsy or a seizure history, talk to your doctor first.</p>
+      <p class="muted" style="margin-top:10px">This is focus and relaxation training. It is not a medical treatment.</p>
+    </div>
+    <button class="big" id="safetyOk">I understand</button>
+  </section>
+
+  <!-- 2. Home -->
+  <section id="home">
+    <h1>AlphaDrop</h1>
+    <p class="muted">10 minutes. Headphones in. Eyes closed.</p>
+    <div class="stats">
+      <div class="card stat"><b id="streak">0</b><span class="muted">day streak</span></div>
+      <div class="card stat"><b id="total">0</b><span class="muted">sessions</span></div>
+    </div>
+    <button class="big" id="startBtn">Start Session</button>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <label class="toggle">Voice guide <input type="checkbox" id="voiceOn" checked></label>
+      <div class="row" style="align-items:center">
+        <select id="voicePick" aria-label="Voice"></select>
+        <button id="previewVoice" style="flex:0 0 auto;padding:10px 14px;font-size:15px">Preview</button>
+      </div>
+      <p class="muted" id="voiceTip" style="font-size:14px">Want a smoother voice? Download a free "Enhanced" or "Premium" English voice. iPhone: Settings, Accessibility, Spoken Content, Voices, English. Mac: System Settings, Accessibility, Spoken Content, System voice, Manage Voices. Then reopen AlphaDrop and pick it here.</p>
+      <label class="toggle">Soft waves during Focus <input type="checkbox" id="focusWaves" checked></label>
+    </div>
+    <div class="card">
+      <div class="row" style="align-items:center"><b>Your log</b><button id="exportBtn" style="flex:0 0 auto;padding:8px 12px;font-size:15px">Export log</button></div>
+      <p class="warn" id="exportMsg"></p>
+      <div class="log" id="log"></div>
+    </div>
+  </section>
+
+  <!-- 3. Headphone check -->
+  <section id="check">
+    <h2>Headphones in?</h2>
+    <p class="muted">Tap each button. You should hear the tone in that ear only.</p>
+    <div class="row">
+      <button id="testL">Play left</button>
+      <button id="testR">Play right</button>
+    </div>
+    <div class="card">
+      <p>Volume</p>
+      <input type="range" id="vol" min="0.1" max="1" step="0.05" value="0.6">
+      <p class="warn" id="volWarn"></p>
+    </div>
+    <p class="muted">Turn off silent mode. Keep this screen open during the session.</p>
+    <button class="big" id="beginBtn">Both sound right. Begin.</button>
+    <button id="backBtn">Back</button>
+  </section>
+
+  <!-- 4. Session -->
+  <section id="session">
+    <div class="stage">
+      <div class="phase-title" id="phaseTitle">Settle</div>
+      <div class="orb" id="orb"><span id="orbNum"></span></div>
+      <div class="phase-text" id="phaseText"></div>
+    </div>
+    <div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="foot" style="margin-top:12px">
+        <span id="timeLeft">10:00 left</span>
+        <button id="endBtn">End early</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Log questions -->
+  <section id="ask">
+    <h2 id="askTitle">Session done</h2>
+    <div class="card">
+      <p>How focused were you?</p>
+      <div class="grid5" id="focusBtns" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <p>How fast did you drop in?</p>
+      <div class="row" id="speedBtns" style="margin-top:12px">
+        <button data-v="Fast">Fast</button><button data-v="Medium">Medium</button><button data-v="Slow">Slow</button>
+      </div>
+    </div>
+    <div class="card">
+      <p>Anything to note? <span class="muted">(optional)</span></p>
+      <input type="text" id="note" maxlength="140" style="margin-top:12px">
+    </div>
+    <button class="big" id="saveBtn" disabled>Save</button>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
