@@ -1,182 +1,257 @@
 {
   "voice": "Ava (Premium)",
   "rate": 140,
-  "made": "2026-12-20T17:16:11.457Z",
+  "made": "2026-12-20T18:58:31.569Z",
   "lines": [
     {
       "t": 0,
-      "text": "Sit tall. Close your eyes now, and keep them closed until the end. Let your shoulders drop.",
+      "text": "Welcome. Find a comfortable seat, sit tall, and let your hands rest in your lap.",
       "file": "00.m4a"
     },
     {
-      "t": 12,
-      "text": "Set your intention. Silently say to yourself: I am feeling calm and focused.",
+      "t": 8,
+      "text": "For the next ten minutes, I will guide you every step of the way. There is nothing to get right. Just listen, and follow along.",
       "file": "01.m4a"
     },
     {
-      "t": 30,
-      "text": "Breathe in.",
+      "t": 19,
+      "text": "In your headphones, you will hear a soft, steady tone. It gently helps your mind slow down into a calm, focused state called alpha.",
       "file": "02.m4a"
     },
     {
-      "t": 34,
-      "text": "And out.",
+      "t": 30,
+      "text": "Now, gently close your eyes, and keep them closed until the end. Let your shoulders drop. Let your face soften.",
       "file": "03.m4a"
     },
     {
       "t": 40,
-      "text": "In.",
+      "text": "Before we begin, set your intention. Silently say to yourself: I am feeling calm and focused.",
       "file": "04.m4a"
     },
     {
-      "t": 44,
-      "text": "Out. Keep following the wave.",
+      "t": 50,
+      "text": "Soon you will hear ocean waves. Breathe in slowly as the wave rises, and breathe out slowly as it falls. Let the wave keep the time for you.",
       "file": "05.m4a"
     },
     {
-      "t": 54,
-      "text": "Now let your body relax, one part at a time.",
+      "t": 65,
+      "text": "Here comes the first wave.",
       "file": "06.m4a"
     },
     {
-      "t": 64,
-      "text": "Relax your forehead and the muscles around your eyes.",
+      "t": 70,
+      "text": "Breathe in through your nose.",
       "file": "07.m4a"
     },
     {
       "t": 74,
-      "text": "Let your jaw go loose.",
+      "text": "And slowly out.",
       "file": "08.m4a"
     },
     {
-      "t": 84,
-      "text": "Shoulders heavy. Arms heavy.",
+      "t": 80,
+      "text": "In. Feel your belly rise.",
       "file": "09.m4a"
     },
     {
-      "t": 94,
-      "text": "Relax your chest and your belly.",
+      "t": 84,
+      "text": "Out. Let it all go.",
       "file": "10.m4a"
     },
     {
-      "t": 104,
-      "text": "Let your legs and feet go heavy.",
+      "t": 90,
+      "text": "Keep breathing with the wave.",
       "file": "11.m4a"
     },
     {
-      "t": 114,
-      "text": "Your whole body is calm and loose.",
+      "t": 94,
+      "text": "As you breathe out, relax your forehead, and the little muscles around your eyes.",
       "file": "12.m4a"
     },
     {
-      "t": 150,
-      "text": "Now count down with me. With each number, you go deeper.",
+      "t": 104,
+      "text": "Breathing out, let your jaw go loose. Let your tongue rest.",
       "file": "13.m4a"
+    },
+    {
+      "t": 114,
+      "text": "Let your shoulders sink. Your arms grow heavy and warm.",
+      "file": "14.m4a"
+    },
+    {
+      "t": 124,
+      "text": "Relax your chest and your belly. Each breath out takes you a little deeper.",
+      "file": "15.m4a"
+    },
+    {
+      "t": 134,
+      "text": "Let your legs and feet go heavy, sinking down.",
+      "file": "16.m4a"
+    },
+    {
+      "t": 144,
+      "text": "Your whole body is calm and loose. You are doing beautifully.",
+      "file": "17.m4a"
+    },
+    {
+      "t": 150,
+      "text": "Now I will count down from ten to one. With each number, you drift deeper.",
+      "file": "18.m4a"
     },
     {
       "t": 158,
       "text": "10.",
-      "file": "14.m4a"
+      "file": "19.m4a"
     },
     {
       "t": 163,
       "text": "9.",
-      "file": "15.m4a"
+      "file": "20.m4a"
     },
     {
       "t": 168,
       "text": "8.",
-      "file": "16.m4a"
+      "file": "21.m4a"
     },
     {
       "t": 170.5,
       "text": "Deeper and deeper.",
-      "file": "17.m4a"
+      "file": "22.m4a"
     },
     {
       "t": 173,
       "text": "7.",
-      "file": "18.m4a"
+      "file": "23.m4a"
     },
     {
       "t": 178,
       "text": "6.",
-      "file": "19.m4a"
+      "file": "24.m4a"
     },
     {
       "t": 183,
       "text": "5.",
-      "file": "20.m4a"
+      "file": "25.m4a"
     },
     {
       "t": 185.5,
       "text": "Deeper and deeper.",
-      "file": "21.m4a"
+      "file": "26.m4a"
     },
     {
       "t": 188,
       "text": "4.",
-      "file": "22.m4a"
+      "file": "27.m4a"
     },
     {
       "t": 193,
       "text": "3.",
-      "file": "23.m4a"
+      "file": "28.m4a"
     },
     {
       "t": 198,
       "text": "2.",
-      "file": "24.m4a"
+      "file": "29.m4a"
     },
     {
       "t": 200.5,
       "text": "Deeper and deeper.",
-      "file": "25.m4a"
+      "file": "30.m4a"
     },
     {
       "t": 203,
       "text": "1.",
-      "file": "26.m4a"
-    },
-    {
-      "t": 206,
-      "text": "You are calm and deep. Touch your thumb and first two fingers together. This is your cue.",
-      "file": "27.m4a"
-    },
-    {
-      "t": 214,
-      "text": "Mind awake. Body asleep.",
-      "file": "28.m4a"
-    },
-    {
-      "t": 219,
-      "text": "Picture a calm, peaceful place that is all your own. See it. Feel it. Rest there.",
-      "file": "29.m4a"
-    },
-    {
-      "t": 230,
-      "text": "From this calm place, say your intention again: I am feeling calm and focused.",
-      "file": "30.m4a"
-    },
-    {
-      "t": 240,
-      "text": "Now rest your attention on the breath at your nose. When your mind wanders, gently come back. Each return is one rep.",
       "file": "31.m4a"
     },
     {
-      "t": 572,
-      "text": "Coming back now. One.",
+      "t": 206,
+      "text": "Now gently touch your thumb and first two fingers together. This is your calm cue.",
       "file": "32.m4a"
     },
     {
-      "t": 579,
-      "text": "Two.",
+      "t": 213,
+      "text": "Mind awake. Body asleep.",
       "file": "33.m4a"
+    },
+    {
+      "t": 217,
+      "text": "You are resting deeper now. Well done.",
+      "file": "34.m4a"
+    },
+    {
+      "t": 221,
+      "text": "Picture a calm, peaceful place that is all your own. Maybe a beach, a forest, or a quiet room.",
+      "file": "35.m4a"
+    },
+    {
+      "t": 231,
+      "text": "See the colors. Hear the sounds. Feel how safe and peaceful it is. Rest there.",
+      "file": "36.m4a"
+    },
+    {
+      "t": 242,
+      "text": "From this calm place, say your intention again: I am feeling calm and focused.",
+      "file": "37.m4a"
+    },
+    {
+      "t": 252,
+      "text": "Now let the picture fade, and rest your attention on the breath at your nose. Feel the cool air coming in, and the warm air going out.",
+      "file": "38.m4a"
+    },
+    {
+      "t": 266,
+      "text": "Thoughts will come. That is normal. When you notice your mind has wandered, gently come back to the breath.",
+      "file": "39.m4a"
+    },
+    {
+      "t": 278,
+      "text": "Each return is one rep, like a rep in the gym. That is how focus grows.",
+      "file": "40.m4a"
+    },
+    {
+      "t": 300,
+      "text": "Just the breath. In, and out.",
+      "file": "41.m4a"
+    },
+    {
+      "t": 335,
+      "text": "That soft bell is a reminder. If you drifted, smile, and come back to the breath.",
+      "file": "42.m4a"
+    },
+    {
+      "t": 390,
+      "text": "Mind awake. Body asleep. Resting on the breath.",
+      "file": "43.m4a"
+    },
+    {
+      "t": 455,
+      "text": "Stay with the breath. Calm, and focused.",
+      "file": "44.m4a"
+    },
+    {
+      "t": 510,
+      "text": "Notice how still and quiet you feel. Remember this feeling. You can come back to it any time with your calm cue.",
+      "file": "45.m4a"
+    },
+    {
+      "t": 550,
+      "text": "In a moment, I will count from one to three. On three, you will open your eyes, feeling calm, focused and grounded.",
+      "file": "46.m4a"
+    },
+    {
+      "t": 572,
+      "text": "Coming back now. One. Wiggle your fingers and toes.",
+      "file": "47.m4a"
+    },
+    {
+      "t": 579,
+      "text": "Two. Take a deep breath in.",
+      "file": "48.m4a"
     },
     {
       "t": 586,
       "text": "Three. Gently open your eyes, feeling calm, focused and grounded, better than before.",
-      "file": "34.m4a"
+      "file": "49.m4a"
     }
   ]
 }

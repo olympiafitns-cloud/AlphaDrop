@@ -10,30 +10,30 @@ test('phases cover 0 to 600 s with no gaps', () => {
   assert.equal(PHASES[0].start, 0);
   assert.equal(PHASES.at(-1).end, SESSION_SECONDS);
   for (let i = 1; i < PHASES.length; i++) assert.equal(PHASES[i].start, PHASES[i - 1].end);
-  assert.deepEqual(PHASES.map((p) => p.end - p.start), [30, 120, 60, 360, 30]);
+  assert.deepEqual(PHASES.map((p) => p.end - p.start), [70, 80, 60, 360, 30]);
 });
 
 test('phaseAt returns the right phase at every boundary', () => {
-  const cases = [[0, 'settle'], [29.99, 'settle'], [30, 'breathe'], [149.99, 'breathe'], [150, 'countdown'],
+  const cases = [[0, 'settle'], [69.99, 'settle'], [70, 'breathe'], [149.99, 'breathe'], [150, 'countdown'],
     [209.99, 'countdown'], [210, 'focus'], [569.99, 'focus'], [570, 'wake'], [599.99, 'wake']];
   for (const [t, id] of cases) assert.equal(phaseAt(t).id, id, `t=${t}`);
   assert.equal(phaseAt(600).done, true);
   assert.equal(phaseAt(599).done, false);
 });
 
-test('breath is in for 4 s and out for 6 s, 12 full cycles', () => {
+test('breath is in for 4 s and out for 6 s, 8 full cycles', () => {
   let cycles = 0;
   let prev = null;
-  for (let t = 30; t < 150; t += 0.1) {
+  for (let t = 70; t < 150; t += 0.1) {
     const b = phaseAt(t).breath;
     if (b.dir === 'in' && prev !== 'in') cycles++;
     prev = b.dir;
   }
-  assert.equal(cycles, 12);
-  assert.equal(phaseAt(33.9).breath.dir, 'in');
-  assert.equal(phaseAt(34.1).breath.dir, 'out');
-  assert.equal(phaseAt(39.9).breath.dir, 'out');
-  assert.equal(phaseAt(40.1).breath.dir, 'in');
+  assert.equal(cycles, 8);
+  assert.equal(phaseAt(73.9).breath.dir, 'in');
+  assert.equal(phaseAt(74.1).breath.dir, 'out');
+  assert.equal(phaseAt(79.9).breath.dir, 'out');
+  assert.equal(phaseAt(80.1).breath.dir, 'in');
 });
 
 test('countdown goes 10 to 1 inside the countdown phase', () => {
@@ -127,15 +127,15 @@ test('recorded voice clips never overlap and never start early', () => {
 });
 
 test('eyes closed cue, body release, deeper cues and mind awake line are in place', () => {
-  assert.match(SPEECH[0].text, /Close your eyes/);
-  // Body release: 7 cues, each at the start of an out breath, all inside Breathe.
-  assert.equal(BODY_TIMES.length, 7);
+  assert.ok(SPEECH.some((s) => phaseAt(s.t).id === 'settle' && /close your eyes/.test(s.text)));
+  // Body release: 6 cues, each at the start of an out breath, all inside Breathe.
+  assert.equal(BODY_TIMES.length, 6);
   BODY_TIMES.forEach((t) => {
     assert.equal(phaseAt(t).id, 'breathe');
     assert.ok(SPEECH.some((s) => s.t === t), `line at ${t}`);
-    assert.equal((t - 30) % 10, 4, `${t} is an out breath`);
+    assert.equal((t - 70) % 10, 4, `${t} is an out breath`);
   });
-  assert.equal(OUT_BREATH(0), 34);
+  assert.equal(OUT_BREATH(0), 74);
   // Deeper cues sit between numbers: after 8, 5 and 2, and before the next number.
   const deeper = SPEECH.filter((s) => s.text === DEEPER_TEXT).map((s) => s.t);
   assert.deepEqual(deeper, [170.5, 185.5, 200.5]);
@@ -155,4 +155,23 @@ test('intention is set in Settle, repeated at depth, and carried into the wake u
   const at = (w) => SPEECH.findIndex((s) => s.text.includes(w));
   assert.ok(at('calm, peaceful place') < at('say your intention again') && at('say your intention again') < at('one rep'));
   assert.equal(SPEECH.at(-1).text, 'Three. Gently open your eyes, feeling calm, focused and grounded, better than before.');
+});
+
+test('beginner guide: welcome, explains alpha and the wave, then checks in all the way through', () => {
+  const settle = SPEECH.filter((s) => phaseAt(s.t).id === 'settle').map((s) => s.text).join(' ');
+  assert.match(SPEECH[0].text, /^Welcome/);
+  for (const w of ['guide you every step', 'alpha', 'close your eyes', 'set your intention', 'wave rises', 'as it falls']) {
+    assert.ok(settle.toLowerCase().includes(w.toLowerCase()), `settle explains: ${w}`);
+  }
+  // The first guided breaths land on the wave: in at 70 and 80, out at 74 and 84.
+  for (const [t, w] of [[70, 'Breathe in'], [74, 'out'], [80, 'In'], [84, 'Out']]) {
+    assert.ok(SPEECH.some((s) => s.t === t && s.text.includes(w)), `${w} at ${t}`);
+    assert.equal(phaseAt(t + 0.1).breath.dir, /in/i.test(w.split(' ').at(-1)) ? 'in' : 'out');
+  }
+  // In Focus, the voice checks in at least every 65 s, so a beginner is never left alone too long.
+  const focus = SPEECH.filter((s) => phaseAt(s.t).id === 'focus').map((s) => s.t);
+  const gaps = focus.slice(1).map((t, i) => t - focus[i]);
+  assert.ok(Math.max(...gaps, 570 - focus.at(-1)) <= 65, `longest quiet stretch ${Math.max(...gaps)} s`);
+  // A heads up before the wake up count.
+  assert.ok(SPEECH.some((s) => phaseAt(s.t).id === 'focus' && s.text.includes('count from one to three')));
 });

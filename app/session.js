@@ -23,8 +23,8 @@ export const CHIME_RING_S = 4; // bell rings out over 4 s
 export const MAX_VOLUME = 1; // user slider top; tones never exceed TONE_LEVEL
 
 export const PHASES = [
-  { id: 'settle', start: 0, end: 30, title: 'Settle', text: 'Sit tall. Close your eyes. Let your shoulders drop.' },
-  { id: 'breathe', start: 30, end: 150, title: 'Breathe', text: 'Follow the wave. In for 4. Out for 6. Let each part of your body go loose.' },
+  { id: 'settle', start: 0, end: 70, title: 'Settle', text: 'Get comfortable. Close your eyes. Set your intention.' },
+  { id: 'breathe', start: 70, end: 150, title: 'Breathe', text: 'Breathe in as the wave rises. Breathe out as it falls. Let each part of your body go loose.' },
   { id: 'countdown', start: 150, end: 210, title: 'Count down', text: 'With each number, go deeper.' },
   { id: 'focus', start: 210, end: 570, title: 'Focus', text: 'Mind awake, body asleep. Rest on the breath at your nose. If you wander, come back. That is one rep.' },
   { id: 'wake', start: 570, end: 600, title: 'Wake up', text: 'Coming back. Slowly open your eyes.' },
@@ -35,18 +35,19 @@ export const COUNTDOWN_TIMES = Array.from({ length: 10 }, (_, i) => 158 + 5 * i)
 // Wake up: 1, 2, 3.
 export const WAKE_TIMES = [572, 579, 586];
 
-// Body release: one cue at the start of each out breath (breaths start at 30 s, every 10 s,
-// out breath 4 s in), from 54 s to 114 s. Silva and Monroe Gateway style head to toe release.
-export const OUT_BREATH = (k) => 30 + BREATH_IN_S + k * (BREATH_IN_S + BREATH_OUT_S);
-export const BODY_TIMES = [2, 3, 4, 5, 6, 7, 8].map(OUT_BREATH); // 54 to 114 s
+// Body release: one cue at the start of each out breath (breaths start at 70 s, every 10 s,
+// out breath 4 s in), from 94 s to 144 s. Silva and Monroe Gateway style head to toe release.
+export const BREATHE_START = 70;
+export const OUT_BREATH = (k) => BREATHE_START + BREATH_IN_S + k * (BREATH_IN_S + BREATH_OUT_S);
+export const IN_BREATH = (k) => BREATHE_START + k * (BREATH_IN_S + BREATH_OUT_S);
+export const BODY_TIMES = [2, 3, 4, 5, 6, 7].map(OUT_BREATH); // 94 to 144 s
 const BODY_LINES = [
-  'Now let your body relax, one part at a time.',
-  'Relax your forehead and the muscles around your eyes.',
-  'Let your jaw go loose.',
-  'Shoulders heavy. Arms heavy.',
-  'Relax your chest and your belly.',
-  'Let your legs and feet go heavy.',
-  'Your whole body is calm and loose.',
+  'As you breathe out, relax your forehead, and the little muscles around your eyes.',
+  'Breathing out, let your jaw go loose. Let your tongue rest.',
+  'Let your shoulders sink. Your arms grow heavy and warm.',
+  'Relax your chest and your belly. Each breath out takes you a little deeper.',
+  'Let your legs and feet go heavy, sinking down.',
+  'Your whole body is calm and loose. You are doing beautifully.',
 ];
 // "Deeper and deeper" after 8, 5 and 2, in the gap before the next number.
 export const DEEPER_AFTER = [8, 5, 2];
@@ -56,29 +57,51 @@ const deeperTime = (n) => COUNTDOWN_TIMES[10 - n] + 2.5;
 // Coach K's intention: set at the start, repeated at depth, and carried out at the wake up.
 export const INTENTION = 'I am feeling calm and focused.';
 
-// Spoken guide (Silva style countdown, body release, Gateway "mind awake, body asleep", wake up).
+// Spoken guide. Written for someone who has never meditated: Ava explains each step
+// before it happens and stays with them the whole way (Dec 20 rewrite, Coach K's request).
 export const SPEECH = [
-  { t: 0, text: 'Sit tall. Close your eyes now, and keep them closed until the end. Let your shoulders drop.' },
-  { t: 12, text: 'Set your intention. Silently say to yourself: ' + INTENTION },
-  { t: 30, text: 'Breathe in.' },
-  { t: 34, text: 'And out.' },
-  { t: 40, text: 'In.' },
-  { t: 44, text: 'Out. Keep following the wave.' },
+  // Settle: welcome, what we are doing, eyes closed, intention, how the wave works.
+  { t: 0, text: 'Welcome. Find a comfortable seat, sit tall, and let your hands rest in your lap.' },
+  { t: 8, text: 'For the next ten minutes, I will guide you every step of the way. There is nothing to get right. Just listen, and follow along.' },
+  { t: 19, text: 'In your headphones, you will hear a soft, steady tone. It gently helps your mind slow down into a calm, focused state called alpha.' },
+  { t: 30, text: 'Now, gently close your eyes, and keep them closed until the end. Let your shoulders drop. Let your face soften.' },
+  { t: 40, text: 'Before we begin, set your intention. Silently say to yourself: ' + INTENTION },
+  { t: 50, text: 'Soon you will hear ocean waves. Breathe in slowly as the wave rises, and breathe out slowly as it falls. Let the wave keep the time for you.' },
+  { t: 65, text: 'Here comes the first wave.' },
+  // Breathe: two guided breaths, then a head to toe release on each out breath.
+  { t: IN_BREATH(0), text: 'Breathe in through your nose.' },
+  { t: OUT_BREATH(0), text: 'And slowly out.' },
+  { t: IN_BREATH(1), text: 'In. Feel your belly rise.' },
+  { t: OUT_BREATH(1), text: 'Out. Let it all go.' },
+  { t: IN_BREATH(2), text: 'Keep breathing with the wave.' },
   ...BODY_TIMES.map((t, i) => ({ t, text: BODY_LINES[i] })),
-  { t: 150, text: 'Now count down with me. With each number, you go deeper.' },
+  // Count down: Silva style, deeper with each number.
+  { t: 150, text: 'Now I will count down from ten to one. With each number, you drift deeper.' },
   ...COUNTDOWN_TIMES.flatMap((t, i) => {
     const n = 10 - i;
     const line = [{ t, text: String(n) + '.' }];
     if (DEEPER_AFTER.includes(n)) line.push({ t: deeperTime(n), text: DEEPER_TEXT });
     return line;
   }),
-  { t: 206, text: 'You are calm and deep. Touch your thumb and first two fingers together. This is your cue.' },
-  { t: 214, text: 'Mind awake. Body asleep.' },
-  { t: 219, text: 'Picture a calm, peaceful place that is all your own. See it. Feel it. Rest there.' },
-  { t: 230, text: 'From this calm place, say your intention again: ' + INTENTION },
-  { t: 240, text: 'Now rest your attention on the breath at your nose. When your mind wanders, gently come back. Each return is one rep.' },
-  { t: WAKE_TIMES[0], text: 'Coming back now. One.' },
-  { t: WAKE_TIMES[1], text: 'Two.' },
+  { t: 206, text: 'Now gently touch your thumb and first two fingers together. This is your calm cue.' },
+  // Focus: Gateway line, calm place, intention again, then the breath with gentle reminders.
+  { t: 213, text: 'Mind awake. Body asleep.' },
+  { t: 217, text: 'You are resting deeper now. Well done.' },
+  { t: 221, text: 'Picture a calm, peaceful place that is all your own. Maybe a beach, a forest, or a quiet room.' },
+  { t: 231, text: 'See the colors. Hear the sounds. Feel how safe and peaceful it is. Rest there.' },
+  { t: 242, text: 'From this calm place, say your intention again: ' + INTENTION },
+  { t: 252, text: 'Now let the picture fade, and rest your attention on the breath at your nose. Feel the cool air coming in, and the warm air going out.' },
+  { t: 266, text: 'Thoughts will come. That is normal. When you notice your mind has wandered, gently come back to the breath.' },
+  { t: 278, text: 'Each return is one rep, like a rep in the gym. That is how focus grows.' },
+  { t: 300, text: 'Just the breath. In, and out.' },
+  { t: CHIME_TIMES[0] + 5, text: 'That soft bell is a reminder. If you drifted, smile, and come back to the breath.' },
+  { t: 390, text: 'Mind awake. Body asleep. Resting on the breath.' },
+  { t: CHIME_TIMES[1] + 5, text: 'Stay with the breath. Calm, and focused.' },
+  { t: 510, text: 'Notice how still and quiet you feel. Remember this feeling. You can come back to it any time with your calm cue.' },
+  { t: 550, text: 'In a moment, I will count from one to three. On three, you will open your eyes, feeling calm, focused and grounded.' },
+  // Wake up: 1, 2, 3, gently.
+  { t: WAKE_TIMES[0], text: 'Coming back now. One. Wiggle your fingers and toes.' },
+  { t: WAKE_TIMES[1], text: 'Two. Take a deep breath in.' },
   { t: WAKE_TIMES[2], text: 'Three. Gently open your eyes, feeling calm, focused and grounded, better than before.' },
 ];
 
