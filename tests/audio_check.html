@@ -115,7 +115,8 @@ for (const c of CHIME_TIMES) {
   const b2 = await c2.startRendering();
   const L2 = b2.getChannelData(0), R2 = b2.getChannelData(1);
   const band = (data, t) => [80, 120, 160, 200].reduce((s, f) => s + mag(data, t, 0.5, f), 0);
-  const breathTop = band(L2, 33.6), focusTop = band(L2, 213.6), countdown = band(L2, 180);
+  const crests = (t) => [0, 1, 2, 3, 4].reduce((s, k) => s + band(L2, t + 10 * k), 0) / 5; // average 5 crests, noise is random
+  const breathTop = crests(33.6), focusTop = crests(213.6), countdown = band(L2, 180);
   check('Focus waves play (softer)', focusTop > breathTop * 0.05 && focusTop < breathTop * 0.7, `focus crest ${focusTop.toFixed(4)} vs breathe crest ${breathTop.toFixed(4)}`);
   check('No waves during countdown', countdown < breathTop * 0.02, `countdown ${countdown.toFixed(5)}`);
   const pr = peak(R2, 398, 4, 395, 420);
@@ -145,7 +146,7 @@ try {
   const overlap = plan.some((p, i) => i && p.start < plan[i - 1].end);
   check('Clips never overlap', !overlap, `last line ends at ${plan.at(-1).end.toFixed(1)} s`);
   // Duck: tone amplitude during the long focus line vs well after it.
-  const focusLine = SPEECH.findIndex((x) => x.t === 214);
+  const focusLine = SPEECH.findIndex((x) => /one rep/.test(x.text));
   const pf = plan[focusLine];
   const during = mag(L3, pf.start + 1, 0.5, 400), after = mag(L3, pf.end + 6, 0.5, 400);
   check('Music dips under the voice', Math.abs(during / after - DUCK_LEVEL) < 0.08, `tone ${(during / after * 100).toFixed(0)}% of normal while speaking (want ${DUCK_LEVEL * 100}%)`);

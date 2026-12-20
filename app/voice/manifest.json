@@ -1,11 +1,11 @@
 {
   "voice": "Ava (Premium)",
   "rate": 140,
-  "made": "2026-12-20T03:11:17.534Z",
+  "made": "2026-12-20T16:53:31.702Z",
   "lines": [
     {
       "t": 0,
-      "text": "Sit tall. Close your eyes. Let your shoulders drop.",
+      "text": "Sit tall. Close your eyes now, and keep them closed until the end. Let your shoulders drop.",
       "file": "00.m4a"
     },
     {
@@ -29,84 +29,144 @@
       "file": "04.m4a"
     },
     {
+      "t": 54,
+      "text": "Now let your body relax, one part at a time.",
+      "file": "05.m4a"
+    },
+    {
+      "t": 64,
+      "text": "Relax your forehead and the muscles around your eyes.",
+      "file": "06.m4a"
+    },
+    {
+      "t": 74,
+      "text": "Let your jaw go loose.",
+      "file": "07.m4a"
+    },
+    {
+      "t": 84,
+      "text": "Shoulders heavy. Arms heavy.",
+      "file": "08.m4a"
+    },
+    {
+      "t": 94,
+      "text": "Relax your chest and your belly.",
+      "file": "09.m4a"
+    },
+    {
+      "t": 104,
+      "text": "Let your legs and feet go heavy.",
+      "file": "10.m4a"
+    },
+    {
+      "t": 114,
+      "text": "Your whole body is calm and loose.",
+      "file": "11.m4a"
+    },
+    {
       "t": 150,
       "text": "Now count down with me. With each number, you go deeper.",
-      "file": "05.m4a"
+      "file": "12.m4a"
     },
     {
       "t": 158,
       "text": "10.",
-      "file": "06.m4a"
+      "file": "13.m4a"
     },
     {
       "t": 163,
       "text": "9.",
-      "file": "07.m4a"
+      "file": "14.m4a"
     },
     {
       "t": 168,
       "text": "8.",
-      "file": "08.m4a"
+      "file": "15.m4a"
+    },
+    {
+      "t": 170.5,
+      "text": "Deeper and deeper.",
+      "file": "16.m4a"
     },
     {
       "t": 173,
       "text": "7.",
-      "file": "09.m4a"
+      "file": "17.m4a"
     },
     {
       "t": 178,
       "text": "6.",
-      "file": "10.m4a"
+      "file": "18.m4a"
     },
     {
       "t": 183,
       "text": "5.",
-      "file": "11.m4a"
+      "file": "19.m4a"
+    },
+    {
+      "t": 185.5,
+      "text": "Deeper and deeper.",
+      "file": "20.m4a"
     },
     {
       "t": 188,
       "text": "4.",
-      "file": "12.m4a"
+      "file": "21.m4a"
     },
     {
       "t": 193,
       "text": "3.",
-      "file": "13.m4a"
+      "file": "22.m4a"
     },
     {
       "t": 198,
       "text": "2.",
-      "file": "14.m4a"
+      "file": "23.m4a"
+    },
+    {
+      "t": 200.5,
+      "text": "Deeper and deeper.",
+      "file": "24.m4a"
     },
     {
       "t": 203,
       "text": "1.",
-      "file": "15.m4a"
+      "file": "25.m4a"
     },
     {
       "t": 206,
       "text": "You are calm and deep. Touch your thumb and first two fingers together. This is your cue.",
-      "file": "16.m4a"
+      "file": "26.m4a"
     },
     {
       "t": 214,
-      "text": "Rest your attention on the breath at your nose. When your mind wanders, gently come back. Each return is one rep.",
-      "file": "17.m4a"
+      "text": "Mind awake. Body asleep.",
+      "file": "27.m4a"
+    },
+    {
+      "t": 219,
+      "text": "Picture a calm, peaceful place that is all your own. See it. Feel it. Rest there.",
+      "file": "28.m4a"
+    },
+    {
+      "t": 240,
+      "text": "Now rest your attention on the breath at your nose. When your mind wanders, gently come back. Each return is one rep.",
+      "file": "29.m4a"
     },
     {
       "t": 572,
       "text": "Coming back now. One.",
-      "file": "18.m4a"
+      "file": "30.m4a"
     },
     {
       "t": 579,
       "text": "Two.",
-      "file": "19.m4a"
+      "file": "31.m4a"
     },
     {
       "t": 586,
       "text": "Three. Eyes open. Wide awake, feeling better than before.",
-      "file": "20.m4a"
+      "file": "32.m4a"
     }
   ]
 }

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  SESSION_SECONDS, PHASES, COUNTDOWN_TIMES, WAKE_TIMES, SPEECH, CHIME_TIMES,
+  SESSION_SECONDS, PHASES, COUNTDOWN_TIMES, WAKE_TIMES, SPEECH, CHIME_TIMES, BODY_TIMES, DEEPER_TEXT, OUT_BREATH,
   GLIDE_END_S, FADE_OUT_S, VOICE_GAP_S, phaseAt, beatAt, streakDays, formatLog, planVoice,
 } from '../app/session.js';
 
@@ -118,10 +118,31 @@ test('recorded voice clips never overlap and never start early', () => {
     if (i) assert.ok(p.start >= plan[i - 1].end + VOICE_GAP_S - 1e-9, `line ${i} overlaps`);
   });
   // Countdown numbers stay on their beat when clips are short.
-  const real = planVoice(SPEECH.map((x) => (/^\d+\.$/.test(x.text) ? 0.8 : 4)));
+  const real = planVoice(SPEECH.map((x) => (/^\d+\.$/.test(x.text) ? 0.8 : x.text === DEEPER_TEXT ? 1.6 : 4)));
   const nums = SPEECH.map((x, i) => (/^\d+\.$/.test(x.text) ? real[i].start : null)).filter((x) => x !== null);
   assert.deepEqual(nums, COUNTDOWN_TIMES);
   assert.ok(real.at(-1).end < SESSION_SECONDS, 'last line ends inside the session');
   // A missing clip is skipped.
   assert.equal(planVoice(SPEECH.map((_, i) => (i === 3 ? null : 1)))[3], null);
+});
+
+test('eyes closed cue, body release, deeper cues and mind awake line are in place', () => {
+  assert.match(SPEECH[0].text, /Close your eyes/);
+  // Body release: 7 cues, each at the start of an out breath, all inside Breathe.
+  assert.equal(BODY_TIMES.length, 7);
+  BODY_TIMES.forEach((t) => {
+    assert.equal(phaseAt(t).id, 'breathe');
+    assert.ok(SPEECH.some((s) => s.t === t), `line at ${t}`);
+    assert.equal((t - 30) % 10, 4, `${t} is an out breath`);
+  });
+  assert.equal(OUT_BREATH(0), 34);
+  // Deeper cues sit between numbers: after 8, 5 and 2, and before the next number.
+  const deeper = SPEECH.filter((s) => s.text === DEEPER_TEXT).map((s) => s.t);
+  assert.deepEqual(deeper, [170.5, 185.5, 200.5]);
+  deeper.forEach((t) => assert.ok(COUNTDOWN_TIMES.some((c) => t > c && t < c + 5)));
+  // Gateway line opens Focus, then the calm place, then the breath.
+  const mind = SPEECH.find((s) => /Mind awake/.test(s.text));
+  assert.equal(phaseAt(mind.t).id, 'focus');
+  const order = ['Mind awake', 'calm, peaceful place', 'one rep'].map((w) => SPEECH.findIndex((s) => s.text.includes(w)));
+  assert.ok(order[0] < order[1] && order[1] < order[2]);
 });

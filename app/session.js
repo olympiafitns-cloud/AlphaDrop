@@ -24,9 +24,9 @@ export const MAX_VOLUME = 1; // user slider top; tones never exceed TONE_LEVEL
 
 export const PHASES = [
   { id: 'settle', start: 0, end: 30, title: 'Settle', text: 'Sit tall. Close your eyes. Let your shoulders drop.' },
-  { id: 'breathe', start: 30, end: 150, title: 'Breathe', text: 'Follow the wave. In for 4. Out for 6.' },
+  { id: 'breathe', start: 30, end: 150, title: 'Breathe', text: 'Follow the wave. In for 4. Out for 6. Let each part of your body go loose.' },
   { id: 'countdown', start: 150, end: 210, title: 'Count down', text: 'With each number, go deeper.' },
-  { id: 'focus', start: 210, end: 570, title: 'Focus', text: 'Rest on the breath at your nose. If you wander, come back. That is one rep.' },
+  { id: 'focus', start: 210, end: 570, title: 'Focus', text: 'Mind awake, body asleep. Rest on the breath at your nose. If you wander, come back. That is one rep.' },
   { id: 'wake', start: 570, end: 600, title: 'Wake up', text: 'Coming back. Slowly open your eyes.' },
 ];
 
@@ -35,17 +35,43 @@ export const COUNTDOWN_TIMES = Array.from({ length: 10 }, (_, i) => 158 + 5 * i)
 // Wake up: 1, 2, 3.
 export const WAKE_TIMES = [572, 579, 586];
 
-// Spoken guide (Silva style countdown and wake up).
+// Body release: one cue at the start of each out breath (breaths start at 30 s, every 10 s,
+// out breath 4 s in), from 54 s to 114 s. Silva and Monroe Gateway style head to toe release.
+export const OUT_BREATH = (k) => 30 + BREATH_IN_S + k * (BREATH_IN_S + BREATH_OUT_S);
+export const BODY_TIMES = [2, 3, 4, 5, 6, 7, 8].map(OUT_BREATH); // 54 to 114 s
+const BODY_LINES = [
+  'Now let your body relax, one part at a time.',
+  'Relax your forehead and the muscles around your eyes.',
+  'Let your jaw go loose.',
+  'Shoulders heavy. Arms heavy.',
+  'Relax your chest and your belly.',
+  'Let your legs and feet go heavy.',
+  'Your whole body is calm and loose.',
+];
+// "Deeper and deeper" after 8, 5 and 2, in the gap before the next number.
+export const DEEPER_AFTER = [8, 5, 2];
+export const DEEPER_TEXT = 'Deeper and deeper.';
+const deeperTime = (n) => COUNTDOWN_TIMES[10 - n] + 2.5;
+
+// Spoken guide (Silva style countdown, body release, Gateway "mind awake, body asleep", wake up).
 export const SPEECH = [
-  { t: 0, text: 'Sit tall. Close your eyes. Let your shoulders drop.' },
+  { t: 0, text: 'Sit tall. Close your eyes now, and keep them closed until the end. Let your shoulders drop.' },
   { t: 30, text: 'Breathe in.' },
   { t: 34, text: 'And out.' },
   { t: 40, text: 'In.' },
   { t: 44, text: 'Out. Keep following the wave.' },
+  ...BODY_TIMES.map((t, i) => ({ t, text: BODY_LINES[i] })),
   { t: 150, text: 'Now count down with me. With each number, you go deeper.' },
-  ...COUNTDOWN_TIMES.map((t, i) => ({ t, text: String(10 - i) + '.' })),
+  ...COUNTDOWN_TIMES.flatMap((t, i) => {
+    const n = 10 - i;
+    const line = [{ t, text: String(n) + '.' }];
+    if (DEEPER_AFTER.includes(n)) line.push({ t: deeperTime(n), text: DEEPER_TEXT });
+    return line;
+  }),
   { t: 206, text: 'You are calm and deep. Touch your thumb and first two fingers together. This is your cue.' },
-  { t: 214, text: 'Rest your attention on the breath at your nose. When your mind wanders, gently come back. Each return is one rep.' },
+  { t: 214, text: 'Mind awake. Body asleep.' },
+  { t: 219, text: 'Picture a calm, peaceful place that is all your own. See it. Feel it. Rest there.' },
+  { t: 240, text: 'Now rest your attention on the breath at your nose. When your mind wanders, gently come back. Each return is one rep.' },
   { t: WAKE_TIMES[0], text: 'Coming back now. One.' },
   { t: WAKE_TIMES[1], text: 'Two.' },
   { t: WAKE_TIMES[2], text: 'Three. Eyes open. Wide awake, feeling better than before.' },
