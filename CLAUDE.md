@@ -33,6 +33,7 @@ Honest limit: headphones cannot read brainwaves. The app guides people toward al
 * docs/master_build_prompt.md : the full master prompt for Lovable (later, only after the 14 day test passes)
 * docs/office_hours_brief.md : short brief to paste into GStack /office-hours
 * docs/sources.md : all sources from the research
+* docs/VERSIONS.md : every app version (V1, V2, ...) with its git tag. Every change to app/ gets the next number: commit, tag it (git tag -a V7), add a row, push with --tags. Coach K refers to versions by these numbers
 
 ## Workflow (GStack)
 Think, Plan, Build, Review, Test. One phase at a time.
