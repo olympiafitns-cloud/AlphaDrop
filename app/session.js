@@ -1,6 +1,9 @@
 // AlphaDrop session: timeline, audio engine and log helpers.
 // Pure logic. No DOM here, so it can be tested in Node and in an OfflineAudioContext.
 
+// App version (see docs/VERSIONS.md). Also used to tag the script files so a phone
+// never runs an old script with new voice clips.
+export const APP_VERSION = 'V7';
 export const SESSION_SECONDS = 600;
 export const CARRIER_HZ = 400;
 export const BEAT_START_HZ = 14;

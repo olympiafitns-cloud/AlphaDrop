@@ -1,7 +1,7 @@
 import {
-  SESSION_SECONDS, SPEECH, DUCK_LEVEL, VOICE_LEVEL, phaseAt, scheduleSession, scheduleVoice, normalizeClip, playTestTone,
-  streakDays, formatLog,
-} from './session.js';
+  APP_VERSION, SESSION_SECONDS, SPEECH, DUCK_LEVEL, VOICE_LEVEL, phaseAt, scheduleSession, scheduleVoice, normalizeClip,
+  playTestTone, streakDays, formatLog,
+} from './session.js?v=V7';
 
 const $ = (id) => document.getElementById(id);
 const LOG_KEY = 'alphadrop.log.v1';
@@ -34,6 +34,7 @@ let ctx = null;
 let volume = null;
 let duck = null; // lowers the music while the voice speaks
 let manifest = null; // app/voice/manifest.json when recorded clips exist
+let manifestState = 'loading'; // loading | ok | mismatch | error
 let clips = null; // decoded AudioBuffers, one per SPEECH line
 let clipsLoading = null;
 let run = null; // { handle, t0, timer, spoken:Set, wakeLock }
@@ -113,20 +114,56 @@ async function loadManifest() {
     const m = await (await fetch('voice/manifest.json', { cache: 'no-cache' })).json();
     const ok = m.lines.length === SPEECH.length && m.lines.every((l, i) => l.text === SPEECH[i].text);
     manifest = ok ? m : null;
-  } catch { manifest = null; }
+    manifestState = ok ? 'ok' : 'mismatch';
+  } catch { manifest = null; manifestState = 'error'; }
   fillVoicePicker();
+  if (manifest && ctx) loadClips();
+  setVoiceStatus();
 }
 
+// One clip, with up to 3 tries. Tagged with the recording date so a phone never plays an
+// old cached clip under a new script (Dec 20 bug: old wake up clips played at 3:50).
+async function fetchClip(l) {
+  const url = `voice/${l.file}?v=${encodeURIComponent(manifest.made)}`;
+  for (let tries = 0; tries < 3; tries++) {
+    try {
+      const r = await fetch(url, { cache: tries ? 'reload' : 'no-cache' });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const data = await r.arrayBuffer();
+      return await new Promise((res, rej) => ctx.decodeAudioData(data, (b) => res(normalizeClip(b)), rej));
+    } catch { await new Promise((res) => setTimeout(res, 600 * (tries + 1))); }
+  }
+  return null;
+}
+
+// Loads every clip. A clip that fails is skipped on its own (V6 dropped the whole voice
+// if one clip failed). If none load, the next call tries again.
 function loadClips() {
-  if (!manifest || clipsLoading) return clipsLoading;
-  clipsLoading = Promise.all(manifest.lines.map(async (l) => {
-    // Tag each clip with the recording date so a phone never plays an old cached clip
-    // under a new script (Dec 20 bug: old wake up clips played at 3:50 and 4:00).
-    const url = `voice/${l.file}?v=${encodeURIComponent(manifest.made)}`;
-    const data = await (await fetch(url, { cache: 'no-cache' })).arrayBuffer();
-    return new Promise((res, rej) => ctx.decodeAudioData(data, (b) => res(normalizeClip(b)), rej));
-  })).then((b) => { clips = b; return b; }).catch(() => { clips = null; return null; });
+  if (!manifest || !ctx) return Promise.resolve(null);
+  if (clipsLoading) return clipsLoading;
+  clipsLoading = Promise.all(manifest.lines.map(fetchClip)).then((b) => {
+    if (b.some(Boolean)) clips = b;
+    else { clips = null; clipsLoading = null; }
+    setVoiceStatus();
+    return clips;
+  });
+  setVoiceStatus();
   return clipsLoading;
+}
+
+// Tells the user before they begin whether Ava is ready, so a silent session never surprises them.
+function setVoiceStatus() {
+  const el = $('voiceStatus');
+  if (!el) return;
+  if (localStorage.getItem(VOICE_KEY) === 'off') { el.textContent = 'Voice guide is off. Turn it on at the home screen to hear Ava.'; return; }
+  if (manifestState === 'mismatch') { el.textContent = 'AlphaDrop is updating. Close the app fully, open it again, then begin.'; return; }
+  if (manifestState === 'error') { el.textContent = 'Could not reach the voice guide. Check your internet, then close and reopen the app.'; return; }
+  if (manifestState === 'loading') { el.textContent = 'Voice guide: loading Ava...'; return; }
+  if (!usingRecorded()) { el.textContent = `Voice guide: ${chosenVoice()?.name || 'phone voice'}. For the best voice, pick "Natural: Ava" at the home screen.`; return; }
+  if (clips) {
+    const n = clips.filter(Boolean).length;
+    el.textContent = n === clips.length ? 'Voice guide: Ava is ready \u2713' : `Voice guide: Ava is ready (${n} of ${clips.length} lines loaded).`;
+  } else el.textContent = clipsLoading ? 'Voice guide: loading Ava...' : 'Could not load Ava. Check your internet, then tap Begin to try again.';
 }
 
 const usingRecorded = () => !!manifest && (localStorage.getItem(VOICE_NAME_KEY) || RECORDED) === RECORDED;
@@ -179,13 +216,24 @@ function speak(text, force = false) {
 
 async function startSession() {
   ensureAudio();
+  const voiceOn = localStorage.getItem(VOICE_KEY) !== 'off';
+  // Live phone voice: unlock speech inside the tap, or iPhone blocks it later.
+  if (voiceOn && 'speechSynthesis' in window && !usingRecorded()) speechSynthesis.speak(new SpeechSynthesisUtterance(' '));
+  const btn = $('beginBtn');
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Getting Ava ready...';
+  if (voiceOn && manifestState !== 'ok') await loadManifest();
+  const recorded = voiceOn && usingRecorded() && (clips || await loadClips());
+  btn.disabled = false;
+  btn.textContent = label;
+  if (ctx.state !== 'running') await ctx.resume();
+  // Start the clock only after the voice is ready, so the first line is never skipped.
   const t0 = ctx.currentTime + 0.1 - SKIP;
   duck.gain.cancelScheduledValues(0);
   duck.gain.setValueAtTime(1, ctx.currentTime);
   const handle = scheduleSession(ctx, duck, t0, { focusWaves: localStorage.getItem(FOCUS_WAVES_KEY) !== 'off' });
-  const voiceOn = localStorage.getItem(VOICE_KEY) !== 'off';
   let voiceSources = [];
-  const recorded = voiceOn && usingRecorded() && (clips || await loadClips());
   if (recorded) voiceSources = scheduleVoice(ctx, volume, duck.gain, t0, clips);
   let wakeLock = null;
   try { wakeLock = await navigator.wakeLock?.request('screen'); } catch { /* not supported */ }
@@ -272,14 +320,14 @@ $('saveBtn').addEventListener('click', () => {
 });
 
 $('safetyOk').addEventListener('click', () => { localStorage.setItem(SAFETY_KEY, 'yes'); renderHome(); });
-$('startBtn').addEventListener('click', () => { ensureAudio(); show('check'); });
+$('startBtn').addEventListener('click', () => { ensureAudio(); loadClips(); setVoiceStatus(); show('check'); });
 $('backBtn').addEventListener('click', renderHome);
 $('testL').addEventListener('click', () => playTestTone(ensureAudio(), volume, 'left'));
 $('testR').addEventListener('click', () => playTestTone(ensureAudio(), volume, 'right'));
 $('beginBtn').addEventListener('click', startSession);
 $('endBtn').addEventListener('click', () => { if (run) finish(false, ctx.currentTime - run.t0); });
 $('vol').addEventListener('input', (e) => setVolume(Number(e.target.value)));
-$('voiceOn').addEventListener('change', (e) => localStorage.setItem(VOICE_KEY, e.target.checked ? 'on' : 'off'));
+$('voiceOn').addEventListener('change', (e) => { localStorage.setItem(VOICE_KEY, e.target.checked ? 'on' : 'off'); setVoiceStatus(); });
 $('exportBtn').addEventListener('click', async () => {
   const text = formatLog(loadLog()) || 'No sessions yet.';
   try { await navigator.clipboard.writeText(text); $('exportMsg').textContent = 'Log copied. Paste it anywhere.'; }
@@ -289,7 +337,8 @@ if ('speechSynthesis' in window) {
   speechSynthesis.getVoices(); // warm up voice list
   speechSynthesis.addEventListener?.('voiceschanged', fillVoicePicker);
 }
-$('voicePick').addEventListener('change', (e) => localStorage.setItem(VOICE_NAME_KEY, e.target.value));
+$('voicePick').addEventListener('change', (e) => { localStorage.setItem(VOICE_NAME_KEY, e.target.value); setVoiceStatus(); });
+$('appVersion').textContent = `AlphaDrop ${APP_VERSION}`;
 loadManifest();
 $('previewVoice').addEventListener('click', async () => {
   if ('speechSynthesis' in window) speechSynthesis.cancel();

@@ -2,7 +2,7 @@
 
 Every change to the app gets the next version number. Each one is saved as a git tag (V1, V2, ...), so we can look at, compare, or bring back any older version.
 
-Live now: **V6**
+Live now: **V7**
 
 | Version | Date | Save | What changed | How it starts and ends |
 |---|---|---|---|---|
@@ -12,6 +12,7 @@ Live now: **V6**
 | V4 | Dec 20 | 41dc581 | Gentle wake up. | Ends: "Three. Gently open your eyes, feeling calm, focused and grounded, better than before." |
 | V5 | Dec 20 | 4ae2faa | Fix: phones could play old saved voice clips under the new script (the wake up count played at 3:50). Clips are now tagged with their recording date. | Same as V4 |
 | V6 | Dec 20 | fd90401 | Beginner guide: Ava welcomes people, explains alpha and the wave, guides each breath, relaxes the body on each out breath, and checks in about once a minute during Focus. Settle is now 0 to 70 s, Breathe 70 to 150 s. 50 Ava clips. | "Welcome. Find a comfortable seat..." / same gentle wake up |
+| V7 | Dec 20 | (this save) | Voice fix after Coach K's silent session on the phone: each Ava line loads on its own with 3 tries (V6 dropped the whole voice if one line failed), the scripts are tagged with the version so the phone never mixes old and new files, the clock starts only after Ava is ready, and the Headphones screen shows "Voice guide: Ava is ready" before you begin. Version number shown at the bottom of the home screen. | Same as V6 |
 
 ## How to use this
 

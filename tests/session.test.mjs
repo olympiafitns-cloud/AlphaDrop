@@ -1,8 +1,9 @@
 // Run: node --test tests/
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import {
-  SESSION_SECONDS, PHASES, COUNTDOWN_TIMES, WAKE_TIMES, SPEECH, CHIME_TIMES, BODY_TIMES, DEEPER_TEXT, OUT_BREATH, INTENTION,
+  APP_VERSION, SESSION_SECONDS, PHASES, COUNTDOWN_TIMES, WAKE_TIMES, SPEECH, CHIME_TIMES, BODY_TIMES, DEEPER_TEXT, OUT_BREATH, INTENTION,
   GLIDE_END_S, FADE_OUT_S, VOICE_GAP_S, phaseAt, beatAt, streakDays, formatLog, planVoice,
 } from '../app/session.js';
 
@@ -174,4 +175,12 @@ test('beginner guide: welcome, explains alpha and the wave, then checks in all t
   assert.ok(Math.max(...gaps, 570 - focus.at(-1)) <= 65, `longest quiet stretch ${Math.max(...gaps)} s`);
   // A heads up before the wake up count.
   assert.ok(SPEECH.some((s) => phaseAt(s.t).id === 'focus' && s.text.includes('count from one to three')));
+});
+
+test('app version tags the scripts and matches the version list', () => {
+  const read = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  assert.match(APP_VERSION, /^V\d+$/);
+  assert.ok(read('app/index.html').includes(`app.js?v=${APP_VERSION}`), 'index.html loads app.js with the version');
+  assert.ok(read('app/app.js').includes(`./session.js?v=${APP_VERSION}`), 'app.js loads session.js with the version');
+  assert.ok(read('docs/VERSIONS.md').includes(`Live now: **${APP_VERSION}**`), 'docs/VERSIONS.md says this version is live');
 });
